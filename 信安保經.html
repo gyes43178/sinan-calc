@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>信安保經 - 財富水管系統</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary: #d32f2f; /* 信安紅 */
+            --dark: #b71c1c;    /* 深紅 */
+            --light: #ffebee;   /* 淺粉紅 */
+            --accent: #ffca28;  /* 金色 (利潤) */
+            --white: #ffffff;
+            --gray: #f9f9f9;
+            --text-gray: #666;
+            --bonus-color: #ef5350;
+            --promo-color: #ff6f00; /* 曼谷專案橘 */
+        }
+        
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; 
+            background: var(--gray); 
+            color: #333; 
+            margin: 0; 
+            padding: 0; 
+            padding-bottom: 100px; 
+        }
+
+        /* Header */
+        header { 
+            background: linear-gradient(135deg, var(--primary), var(--dark)); 
+            color: var(--white); 
+            padding: 30px 20px 50px; 
+            border-radius: 0 0 30px 30px; 
+            box-shadow: 0 4px 15px rgba(211, 47, 47, 0.3); 
+            text-align: center; 
+        }
+        header h1 { 
+            margin: 0; 
+            font-size: 3rem; 
+            letter-spacing: 2px; 
+            font-weight: 800; 
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        header p { margin: 8px 0 0; opacity: 0.9; font-size: 1rem; font-weight: 300; }
+        
+        .container { 
+            max-width: 600px; 
+            margin: -40px auto 0; 
+            padding: 0 15px; 
+            position: relative; 
+            z-index: 10;
+        }
+
+        /* Card */
+        .card { 
+            background: var(--white); 
+            border-radius: 16px; 
+            padding: 20px; 
+            margin-bottom: 16px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05); 
+            border: 1px solid rgba(0,0,0,0.02);
+            transition: transform 0.2s;
+        }
+        
+        .card-title { 
+            font-size: 1.1rem; 
+            font-weight: 700; 
+            color: var(--dark); 
+            border-bottom: 1px solid #eee; 
+            padding-bottom: 12px; 
+            margin-bottom: 15px; 
+            display: flex; 
+            align-items: center; 
+        }
+        .card-title::before { 
+            content: ''; display: inline-block; width: 4px; height: 18px; 
+            background: var(--accent); margin-right: 10px; border-radius: 2px; 
+        }
+
+        /* Inputs */
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; margin-bottom: 6px; font-weight: 600; color: #555; font-size: 0.9rem; }
+        
+        input[type="number"], input[type="text"], select { 
+            width: 100%; padding: 12px 15px; 
+            border: 1px solid #ddd; border-radius: 10px; 
+            font-size: 1.1rem; background: #fafafa; 
+            outline: none; transition: 0.2s; 
+            appearance: none; 
+        }
+        input:focus, select:focus { 
+            border-color: var(--primary); background: #fff; 
+            box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.1); 
+        }
+        
+        /* Toggle Switch */
+        .toggle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .switch { position: relative; display: inline-block; width: 46px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(20px); }
+        .promo-switch input:checked + .slider { background-color: var(--promo-color); } 
+
+        /* Results & Tables */
+        .result-box { 
+            background: linear-gradient(to right, #fffde7, #ffffff); 
+            padding: 20px; border-radius: 12px; 
+            text-align: center; margin-top: 15px; 
+            border: 1px solid #fff59d; 
+        }
+        .result-amount { 
+            font-size: 2.2rem; color: #f57f17; 
+            font-weight: 800; margin: 5px 0; 
+            font-family: "Roboto", sans-serif; 
+        }
+        .sub-info { font-size: 0.85rem; color: #666; margin-top: 5px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+        th { text-align: left; color: #888; font-size: 0.75rem; padding: 8px 4px; border-bottom: 2px solid #eee;}
+        td { padding: 12px 4px; border-bottom: 1px solid #f5f5f5; font-size: 0.9rem; color: #333; }
+        .money { text-align: right; font-family: "Roboto", sans-serif; font-weight: 500; }
+        .highlight { color: var(--primary); font-weight: 700; }
+        .bonus-text { color: var(--bonus-color); font-size: 0.85rem; font-weight: bold; }
+        
+        .trend-up { color: var(--white); font-size: 0.7rem; font-weight: bold; background: var(--primary); padding: 2px 6px; border-radius: 10px; margin-left: 5px; }
+        .trend-super { background: #c2185b; }
+
+        /* Ladder */
+        .ladder-step { 
+            display: flex; align-items: center; margin-bottom: 12px; 
+            background: #fff; padding: 12px; border-radius: 8px;
+            border-left: 4px solid #eee;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .ladder-step.active { border-left-color: var(--accent); background: #fffcf0; }
+        .ladder-step.promo-active { border-left-color: var(--promo-color); background: #fff3e0; }
+        .step-info { flex-grow: 1; }
+        .step-title { font-size: 0.9rem; font-weight: bold; color: #444; margin-bottom: 4px; }
+        .step-desc { font-size: 0.75rem; color: #888; line-height: 1.4; }
+        .step-money { font-weight: bold; color: var(--primary); font-size: 1rem; text-align: right; min-width: 80px;}
+        .badge-up { display: inline-block; background: #ffe0b2; color: #e65100; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-right: 5px; }
+
+        /* Nav Bar */
+        .nav-bar { 
+            position: fixed; bottom: 0; left: 0; width: 100%; 
+            background: var(--white); display: flex; 
+            padding: 8px 0 25px; 
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.05); 
+            z-index: 100; border-top: 1px solid #eee; 
+        }
+        .nav-item { 
+            flex: 1; border: none; background: transparent; 
+            color: #999; font-size: 0.7rem; 
+            display: flex; flex-direction: column; align-items: center; 
+            gap: 4px; cursor: pointer; 
+        }
+        .nav-item.active { color: var(--primary); font-weight: 600; }
+        .nav-icon { font-size: 1.4rem; display: block; margin-bottom: 2px; }
+
+        /* Sections */
+        .section { display: none; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .sub-tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+        .sub-tab-btn { flex: 1; padding: 10px; border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 20px; font-size: 0.9rem; cursor: pointer; font-weight: 600; }
+        .sub-tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 5px rgba(198, 40, 40, 0.3); }
+
+        /* Org Row */
+        .org-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; }
+        .org-label { color: #666; }
+        .org-val { font-weight: bold; color: #333; }
+        .org-total { border-top: 1px solid #ddd; padding-top: 10px; margin-top: 10px; font-size: 1.1rem; color: var(--primary); font-weight: 800; display: flex; justify-content: space-between; }
+        
+        /* Chart Container */
+        .chart-container {
+            position: relative; 
+            height: 250px; 
+            width: 100%; 
+            margin-bottom: 20px;
+        }
+
+        /* --- 查表功能樣式 (更新) --- */
+        .modal {
+            display: none; position: fixed; z-index: 200; 
+            left: 0; top: 0; width: 100%; height: 100%; 
+            background-color: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background-color: #fff; margin: 10% auto; padding: 0; 
+            border-radius: 15px; width: 90%; max-width: 500px; 
+            max-height: 80vh; overflow-y: auto; 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            animation: slideUp 0.3s;
+        }
+        @keyframes slideUp { from {transform: translateY(20px); opacity: 0;} to {transform: translateY(0); opacity: 1;} }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--promo-color), #ef6c00); 
+            color: #fff; padding: 15px;
+            position: sticky; top: 0; z-index: 10;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .close-btn { color: #fff; font-size: 1.5rem; font-weight: bold; cursor: pointer; }
+
+        .search-box { padding: 10px; background: #eee; position: sticky; top: 56px; z-index: 9; }
+        
+        .rate-table { width: 100%; border-collapse: collapse; }
+        .rate-table th { background: #f5f5f5; color: #333; padding: 10px; font-size: 0.85rem; text-align: left; }
+        .rate-table td { padding: 12px 10px; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+        
+        .rate-tag { background: #ffebee; color: #c62828; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+        .mkt-tag { background: #fff3e0; color: #e65100; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; display: inline-block; margin-top: 3px; }
+        .fire-icon { color: #d84315; font-weight: bold; margin-right: 3px; }
+        
+        .lookup-btn {
+            background: transparent; border: 1px solid var(--primary); color: var(--primary);
+            padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; cursor: pointer;
+            margin-left: 10px; display: inline-flex; align-items: center;
+        }
+        .lookup-btn:hover { background: var(--light); }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>信安保經</h1>
+    <p>制度優勢 & 財富水管系統</p>
+</header>
+
+<div class="container">
+
+    <div class="card" id="globalSettingsCard">
+        <div class="toggle-row">
+            <div>
+                <div style="font-weight:bold; color:#444;">符合加成 (藍勾勾)</div>
+                <div style="font-size:0.8rem; color:#888;">加發 10% 銷售獎金</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="bonusCheck" checked onchange="recalcAll()">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="input-group" style="margin-top:10px;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+                <label style="margin:0;">預設 FYB 換算率 (%)</label>
+                <button class="lookup-btn" onclick="openModal()">🔍 曼谷專案速查</button>
+            </div>
+            <input type="number" id="fybRate" value="90" oninput="recalcAll()" style="margin-top:5px;">
+            <small style="color:#888; margin-top:4px; display:block;">*可自行輸入或查表</small>
+        </div>
+    </div>
+
+    <div id="tab-income" class="section">
+        <div class="card">
+            <div class="card-title">💵 新人/各職級收入試算</div>
+            <div class="input-group">
+                <label>輸入預估年繳保費 (元)</label>
+                <input type="number" id="incomePremium" value="43000" oninput="calcIncome()" style="color:var(--primary); font-weight:bold;">
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th width="25%">職級</th>
+                        <th width="25%" style="text-align:right;">本薪</th>
+                        <th width="25%" style="text-align:right;">銷售獎金</th>
+                        <th width="25%" style="text-align:right;">總額</th>
+                    </tr>
+                </thead>
+                <tbody id="incomeTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tab-manager" class="section">
+        <div class="card">
+            <div class="card-title">🤝 單月/單件 增員利潤</div>
+            <div class="input-group">
+                <label>您的職級</label>
+                <select id="mgrMyRank" onchange="calcManager()">
+                    <option value="0.86" selected>業務協理 (AVP)</option>
+                    <option value="0.82">業務總監 (SDM)</option>
+                    <option value="0.80">處經理 (DM)</option>
+                    <option value="0.75">業務經理 (UM)</option>
+                    <option value="0.70">業務襄理 (SAS)</option>
+                    <option value="0.60">業務主任 (AS)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>增員對象職級</label>
+                <select id="mgrRecruitRank" onchange="calcManager()">
+                    <option value="0.50" selected>行銷專員 (SA)</option>
+                    <option value="0.60">業務主任 (AS)</option>
+                    <option value="0.70">業務襄理 (SAS)</option>
+                    <option value="0.75">業務經理 (UM)</option>
+                    <option value="0.86">業務協理 (AVP)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>新人當月產生保費 (元)</label>
+                <input type="number" id="mgrPremium" value="100000" oninput="calcManager()">
+            </div>
+
+            <div class="result-box">
+                <div class="sub-info">您的單月組織利潤</div>
+                <div class="result-amount" id="mgrProfit">$0</div>
+                <div class="sub-info" id="mgrNote"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-ladder" class="section">
+        <div class="card">
+            <div class="card-title">📈 晉升總價值試算</div>
+            
+            <div class="toggle-row" style="background:#fff3e0; padding:12px; border-radius:10px; margin-bottom:20px; border:1px solid #ffe0b2;">
+                <div>
+                    <div style="font-weight:bold; color:#e65100;">同步晉升模式 (方案一)</div>
+                    <div style="font-size:0.75rem; color:#ef6c00;">新人升一階，您也同步升一階</div>
+                </div>
+                <label class="switch promo-switch">
+                    <input type="checkbox" id="coPromoCheck" onchange="calcLadder()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="input-group">
+                <label>您的起始職級</label>
+                <select id="ladMyRank" onchange="calcLadder()">
+                    <option value="0.86" selected>業務協理 (AVP)</option>
+                    <option value="0.82">業務總監 (SDM)</option>
+                    <option value="0.80">處經理 (DM)</option>
+                    <option value="0.75">業務經理 (UM)</option>
+                    <option value="0.70">業務襄理 (SAS)</option>
+                    <option value="0.60">業務主任 (AS)</option>
+                </select>
+            </div>
+            
+            <div style="display:flex; gap:10px;">
+                <div class="input-group" style="flex:1;">
+                    <label>新人起點</label>
+                    <select id="ladStartRank" onchange="calcLadder()">
+                        <option value="0" selected>專員 SA</option>
+                        <option value="1">主任 AS</option>
+                        <option value="2">襄理 SAS</option>
+                        <option value="3">經理 UM</option>
+                        <option value="4">處經理 DM</option>
+                    </select>
+                </div>
+                <div class="input-group" style="flex:1;">
+                    <label>新人目標</label>
+                    <select id="ladEndRank" onchange="calcLadder()">
+                        <option value="6" selected>協理 AVP</option>
+                        <option value="5">總監 SDM</option>
+                        <option value="4">處經理 DM</option>
+                        <option value="3">經理 UM</option>
+                        <option value="2">襄理 SAS</option>
+                        <option value="1">主任 AS</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="ladderStepsList"></div>
+
+            <div class="result-box" style="background:#fffde7; border-color:#fff9c4;">
+                <div class="sub-info">此段旅程總價值 (含續佣)</div>
+                <div class="result-amount" id="ladderTotal" style="color:#fbc02d;">$0</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-renewal" class="section">
+        
+        <div class="sub-tabs">
+            <button class="sub-tab-btn active" onclick="setRenewalMode('forward')">收入模擬</button>
+            <button class="sub-tab-btn" onclick="setRenewalMode('reverse')">🎯 目標反推</button>
+        </div>
+
+        <div class="card">
+            <div id="renewal-forward">
+                <div class="card-title">💧 續期被動收入 (30歲男)</div>
+                <p style="font-size:0.85rem; color:#666; margin-bottom:15px; line-height:1.5;">
+                    採用全球人壽自然費率模型 (DCE+附約)<br>
+                    <b style="color:var(--primary);">★ 抗通膨效應：</b>保費隨年齡增長，收入自動加薪！
+                </p>
+                
+                <div class="input-group">
+                    <label>您的職級</label>
+                    <select id="renRank" onchange="calcRenewal()">
+                        <option value="0.86" selected>業務協理 (AVP)</option>
+                        <option value="0.82">業務總監 (SDM)</option>
+                        <option value="0.80">處經理 (DM)</option>
+                        <option value="0.75">業務經理 (UM)</option>
+                        <option value="0.70">業務襄理 (SAS)</option>
+                        <option value="0.60">業務主任 (AS)</option>
+                        <option value="0.50">行銷專員 (SA)</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label>累積有效客戶數 (件數)</label>
+                    <input type="number" id="renClientCount" value="100" oninput="calcRenewal()">
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="renewalChart"></canvas>
+                </div>
+
+                <div style="margin-top:20px;">
+                    <table style="font-size:0.85rem;">
+                        <thead>
+                            <tr style="background:#eee;">
+                                <th>年度 (年齡)</th>
+                                <th>總保費</th>
+                                <th style="text-align:right;">您的續佣收入</th>
+                            </tr>
+                        </thead>
+                        <tbody id="renewalTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="renewal-reverse" style="display:none;">
+                <div class="card-title">🎯 財富自由反推機</div>
+                <p style="font-size:0.85rem; color:#666; margin-bottom:15px;">
+                    設定您想達到的「月被動收入」，系統告訴您需要累積多少客戶。<br>(以第2年續佣為基準)
+                </p>
+
+                <div class="input-group">
+                    <label>您的目標月被動收入 (元)</label>
+                    <input type="number" id="goalIncome" value="50000" oninput="calcGoal()" style="color:#d32f2f; font-weight:bold; font-size:1.3rem;">
+                </div>
+
+                <div class="input-group">
+                    <label>您的職級</label>
+                    <select id="goalRank" onchange="calcGoal()">
+                        <option value="0.86" selected>業務協理 (AVP)</option>
+                        <option value="0.82">業務總監 (SDM)</option>
+                        <option value="0.80">處經理 (DM)</option>
+                        <option value="0.75">業務經理 (UM)</option>
+                        <option value="0.70">業務襄理 (SAS)</option>
+                        <option value="0.60">業務主任 (AS)</option>
+                    </select>
+                </div>
+
+                <div class="result-box" style="background:#e0f7fa; border-color:#80deea;">
+                    <div class="sub-info">達成目標所需累積</div>
+                    <div style="margin:15px 0;">
+                        <div style="font-size:1rem; color:#555;">需要有效客戶數</div>
+                        <div class="result-amount" id="goalClientCount" style="color:#0097a7;">0 人</div>
+                    </div>
+                    <div style="border-top:1px solid #b2ebf2; padding-top:10px;">
+                        <div style="font-size:0.9rem; color:#666;">這些客戶的總保費</div>
+                        <div id="goalTotalPremium" style="color:#006064; font-weight:bold; font-size:1.2rem;">$0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-org" class="section">
+        <div class="card">
+            <div class="card-title">🏢 組織全貌收入預估 (年)</div>
+            <p style="font-size:0.85rem; color:#666; margin-bottom:15px;">
+                估算您一整年的組織經營獲利，包含直轄差額、續期利益、以及公司發放的各類津貼。
+            </p>
+
+            <div class="input-group">
+                <label>您的職級</label>
+                <select id="orgRank" onchange="calcOrg()">
+                    <option value="0.86" selected>業務協理 (AVP)</option>
+                    <option value="0.82">業務總監 (SDM)</option>
+                    <option value="0.80">處經理 (DM)</option>
+                    <option value="0.75">業務經理 (UM)</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>直轄/體系 總人數</label>
+                <input type="number" id="orgPeople" value="10" oninput="calcOrg()">
+            </div>
+            
+            <div class="input-group">
+                <label>人均年產能 (FYB)</label>
+                <input type="number" id="orgPerCapita" value="300000" oninput="calcOrg()">
+            </div>
+
+            <div class="input-group">
+                <label>預估平均利潤差 % (含差額+推薦)</label>
+                <input type="number" id="orgSpread" value="15" oninput="calcOrg()">
+            </div>
+            
+            <div class="input-group">
+                <label>預估各項津貼加成 % (年終/繼續率/服務)</label>
+                <input type="number" id="orgBonusRate" value="15" oninput="calcOrg()">
+            </div>
+
+            <div class="result-box" style="text-align:left;">
+                <div class="org-row">
+                    <span class="org-label">體系總 FYB:</span>
+                    <span class="org-val" id="orgTotalFYB">$0</span>
+                </div>
+                <div class="org-row">
+                    <span class="org-label">直轄/輔導利益:</span>
+                    <span class="org-val" id="orgDirectIncome">$0</span>
+                </div>
+                <div class="org-row">
+                    <span class="org-label">續期組織利益:</span>
+                    <span class="org-val" id="orgRenewalIncome">$0</span>
+                </div>
+                <div class="org-row">
+                    <span class="org-label">津貼紅利:</span>
+                    <span class="org-val" id="orgBonusIncome" style="color:var(--bonus-color);">$0</span>
+                </div>
+                
+                <div class="org-total">
+                    <span>預估年度總收入:</span>
+                    <span id="orgFinalTotal">$0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div id="rateModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span style="font-size:1.1rem; font-weight:bold;">曼谷專案 & 佣金速查</span>
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+        </div>
+        <div class="search-box">
+            <input type="text" id="searchInput" onkeyup="searchRate()" placeholder="輸入代碼或名稱 (如: FNW)...">
+        </div>
+        <div style="padding:0;">
+            <table class="rate-table">
+                <thead>
+                    <tr>
+                        <th width="20%">代碼</th>
+                        <th width="50%">商品名稱</th>
+                        <th width="30%" style="text-align:right;">費率/行投</th>
+                    </tr>
+                </thead>
+                <tbody id="rateList"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="nav-bar">
+    <div class="nav-item active" onclick="switchTab('income', this)">
+        <span class="nav-icon">💰</span> 收入
+    </div>
+    <div class="nav-item" onclick="switchTab('manager', this)">
+        <span class="nav-icon">👥</span> 利潤
+    </div>
+    <div class="nav-item" onclick="switchTab('ladder', this)">
+        <span class="nav-icon">📈</span> 價值
+    </div>
+    <div class="nav-item" onclick="switchTab('renewal', this)">
+        <span class="nav-icon">💧</span> 水管
+    </div>
+    <div class="nav-item" onclick="switchTab('org', this)">
+        <span class="nav-icon">🏢</span> 組織
+    </div>
+</div>
+
+<script>
+    // --- 資料庫區 ---
+    const ranks = [
+        {idx: 0, id: 'SA', name: '專員 SA', k: 0.50},
+        {idx: 1, id: 'AS', name: '主任 AS', k: 0.60},
+        {idx: 2, id: 'SAS', name: '襄理 SAS', k: 0.70},
+        {idx: 3, id: 'UM', name: '經理 UM', k: 0.75},
+        {idx: 4, id: 'DM', name: '處經理 DM', k: 0.80},
+        {idx: 5, id: 'SDM', name: '總監 SDM', k: 0.82},
+        {idx: 6, id: 'AVP', name: '協理 AVP', k: 0.86}
+    ];
+
+    const steps = [
+        { from: 0, to: 1, gap: 300000, label: '新人考核' },
+        { from: 1, to: 2, gap: 300000, label: '主任晉升' },
+        { from: 2, to: 3, gap: 600000, label: '襄理衝刺' },
+        { from: 3, to: 4, gap: 800000, label: '經理組織' },
+        { from: 4, to: 5, gap: 500000, label: '處經理考核' },
+        { from: 5, to: 6, gap: 500000, label: '攻頂協理' }
+    ];
+
+    // 全球人壽 自然費率與續佣模擬數據 (Age 30 to 80)
+    const renewalModel = [
+        {y: 2, age: 31, p: 45410, c: 5175},
+        {y: 3, age: 32, p: 45878, c: 5245},
+        {y: 4, age: 33, p: 46409, c: 5325},
+        {y: 5, age: 34, p: 47012, c: 5415},
+        {y: 6, age: 35, p: 53829, c: 6026},
+        {y: 7, age: 36, p: 54660, c: 4906},
+        {y: 8, age: 37, p: 55530, c: 5037},
+        {y: 9, age: 38, p: 56448, c: 5175},
+        {y: 10, age: 39, p: 57411, c: 5319},
+        {y: 11, age: 40, p: 69706, c: 6684},
+        {y: 12, age: 41, p: 71086, c: 6891},
+        {y: 13, age: 42, p: 72673, c: 7129},
+        {y: 14, age: 43, p: 73948, c: 7320},
+        {y: 15, age: 44, p: 75352, c: 7531},
+        {y: 16, age: 45, p: 89271, c: 9175},
+        {y: 17, age: 46, p: 90987, c: 9433},
+        {y: 18, age: 47, p: 92868, c: 9715},
+        {y: 19, age: 48, p: 94710, c: 9991},
+        {y: 20, age: 49, p: 96690, c: 10288},
+        {y: 25, age: 54, p: 119718, c: 13522},
+        {y: 30, age: 59, p: 152832, c: 17656},
+        {y: 35, age: 64, p: 179166, c: 22978},
+        {y: 40, age: 69, p: 232059, c: 29668},
+        {y: 45, age: 74, p: 290467, c: 37072},
+        {y: 50, age: 79, p: 314873, c: 39190}
+    ];
+
+    // 曼谷專案 & 佣金資料庫 (整合版)
+    const commissionData = [
+    {code: 'FJD', name: '全球－美鑫恆盈(美)躉繳', rate: 5.2, bonus: true, mkt: '行投350%', note: '高齡友善、免體檢、第二年末保本'},
+    {code: 'FNW', name: '全球－豪利旺(美)躉繳', rate: 13.0, bonus: true, mkt: '行投450%', note: '第四年起三倍保額、第五年保本、銀髮首選'},
+    {code: 'FNW', name: '全球－豪利旺(美)2年', rate: 26.0, bonus: true, mkt: '行投400%', note: '2年期最高佣、第四年起三倍保額'},
+    {code: 'FKD', name: '全球－豪美樂利(美)2年', rate: 14.5, bonus: true, mkt: '行投500%', note: '利變保價型、第三年保本'},
+    {code: 'FKD', name: '全球－豪美樂利(美)3年', rate: 16.0, bonus: true, mkt: '行投500%', note: '利變保價型、第四年保本'},
+    {code: 'FKD', name: '全球－豪美樂利(美)4年', rate: 21.0, bonus: true, mkt: '行投500%', note: '利變保價型、第四年保本'},
+    {code: 'FKD', name: '全球－豪美樂利(美)6年', rate: 28.0, bonus: true, mkt: '行投500%', note: '利變保價型、第六年保本'},
+    {code: 'FKD', name: '全球－豪美樂利(美)8年', rate: 28.0, bonus: true, mkt: '行投500%', note: '利變保價型、第七年保本'},
+    {code: 'FKD', name: '全球－豪美樂利(美)12年', rate: 40.0, bonus: true, mkt: '行投500%', note: '利變保價型、第八年保本'},
+    {code: 'FVW', name: '全球－豪美368(美)6年', rate: 58.0, bonus: true, mkt: '行投520%', note: '第四年起8倍保額、七年保本'},
+    {code: 'FVW', name: '全球－豪美368(美)8年', rate: 76.0, bonus: true, mkt: '行投500%', note: '第六年近7倍保額、九年保本'},
+    {code: 'FMS', name: '全球－美滿樂退(美)6年', rate: 48.0, bonus: true, mkt: '行投500%', note: '樂退選擇權、利變退休首選'},
+    {code: 'FMS', name: '全球－美滿樂退(美)12年', rate: 70.0, bonus: true, mkt: '行投500%', note: '樂退選擇權、年/月給付'},
+    {code: 'FMS', name: '全球－美滿樂退(美)20年', rate: 88.0, bonus: true, mkt: '行投500%', note: '樂退選擇權、長年期退休規劃'},
+    {code: 'FYW', name: '全球－美富88(美)6年', rate: 55.0, bonus: true, mkt: '行投350%', note: '預定利率2.75%、第七年保本'},
+    {code: 'FYW', name: '全球－美富88(美)8年', rate: 62.0, bonus: true, mkt: '行投350%', note: '預定利率2.75%、第八年保本'},
+    {code: 'FYW', name: '全球－美富88(美)12年', rate: 70.0, bonus: true, mkt: '行投350%', note: '預定利率2.75%、第九年保本'},
+    {code: 'FYW', name: '全球－美富88(美)20年', rate: 80.0, bonus: true, mkt: '行投350%', note: '預定利率2.75%、第十年保本'},
+    {code: 'QPW', name: '全球－台富88(台)6年', rate: 30.0, bonus: true, mkt: '行投350%', note: '白紙最愛、首年高保障'},
+    {code: 'QPW', name: '全球－台富88(台)8年', rate: 44.0, bonus: true, mkt: '行投300%', note: '白紙最愛、第九年保本'},
+    {code: 'QPW', name: '全球－台富88(台)12年', rate: 66.0, bonus: true, mkt: '行投250%', note: '白紙最愛、第十二年保本'},
+    {code: 'QPW', name: '全球－台富88(台)20年', rate: 88.0, bonus: true, mkt: '行投200%', note: '白紙最愛、第十七年保本'},
+    {code: 'ARLPLU60', name: '保誠－鑫發達(美)8年', rate: 60.0, bonus: true, mkt: '行投500%', note: '鑫旺達加強版、中分紅5.5%、30萬直達曼谷'},
+    {code: 'ARLPLU60', name: '保誠－鑫發達(美)12年', rate: 64.0, bonus: true, mkt: '行投500%', note: '鑫旺達加強版、智慧SOP最愛'},
+    {code: 'ARLPLU60', name: '保誠－鑫發達(美)15年', rate: 70.0, bonus: true, mkt: '行投450%', note: '中分紅5.5%、預算不夠可拉長繳'},
+    {code: 'ARLPLU57', name: '保誠－新美康滿利(美)3年', rate: 20.0, bonus: true, mkt: '行投350%', note: '分紅保價王、6年保本率116.5%'},
+    {code: 'ARLPLU57', name: '保誠－新美康滿利(美)6年', rate: 40.0, bonus: true, mkt: '行投350%', note: '分紅保價王、6年保本率108%'},
+    {code: 'ARLPLU71', name: '保誠－新美滿相傳(美)6年', rate: 46.0, bonus: true, mkt: '行投500%', note: '首年末8倍保障、6年中分紅保本'},
+    {code: 'ARLPLU64', name: '保誠－鑫傳富(美)6年', rate: 50.0, bonus: true, mkt: '行投500%', note: '鑫世代加強版、36萬直達曼谷'},
+    {code: 'ARLPLU64', name: '保誠－鑫傳富(美)10年', rate: 60.0, bonus: true, mkt: '行投500%', note: '鑫世代加強版、30萬直達曼谷'},
+    {code: 'ACLPEU27', name: '保誠－六年鑽(美)6年', rate: 27.0, bonus: true, mkt: '行投700%', note: '第一年即可領生存金、活越久領越多'},
+    {code: 'ACLPEU25', name: '保誠－美年鑽(美)12年', rate: 50.0, bonus: true, mkt: '行投500%', note: '年年還本、美式分紅'},
+    {code: 'ARLPLU63', name: '保誠－鑫彩人生(美)10年', rate: 60.0, bonus: true, mkt: '行投550%', note: '金彩人生加強版、中分紅5.5%'},
+    {code: 'ARLPLU63', name: '保誠－鑫彩人生(美)20年', rate: 80.0, bonus: true, mkt: '行投500%', note: '中分紅5.5%、24萬直達曼谷'},
+    {code: 'ARLPLU58', name: '保誠－愛得利(美)10年', rate: 60.0, bonus: true, mkt: '行投550%', note: '10年存100萬、15年保價150萬'},
+    {code: 'ARLPLU58', name: '保誠－愛得利(美)20年', rate: 80.0, bonus: true, mkt: '行投563%', note: '第12年保本、20年期首選'},
+    {code: 'ARLPLN10', name: '保誠－福安滿利(台)3年', rate: 15.0, bonus: true, mkt: '行投600%', note: '台幣功德單、6年現價強'},
+    {code: 'ARLPLN10', name: '保誠－福安滿利(台)6年', rate: 25.0, bonus: true, mkt: '行投600%', note: '台幣功德單、中分紅保本'},
+    {code: 'ACLPEN32', name: '保誠－金會旺(台)6年', rate: 27.0, bonus: true, mkt: '行投700%', note: '台幣分紅還本首選'},
+    {code: 'BRLPLN8', name: '保誠－金世代(台)6年', rate: 35.0, bonus: true, mkt: '行投550%', note: '首年近8倍保障'},
+    {code: 'BRLPLN8', name: '保誠－金世代(台)10年', rate: 50.0, bonus: true, mkt: '行投400%', note: '首年近12倍保障'},
+    {code: 'BRLPLN8', name: '保誠－金世代(台)20年', rate: 75.0, bonus: true, mkt: '行投400%', note: '首年約23倍保障'},
+    {code: 'ARDPLU12', name: '保誠－新美旺傳家(美)躉繳', rate: 9.0, bonus: true, mkt: '行投250%', note: '一次繳、首年3倍保障'},
+    {code: 'ARLPLU75', name: '保誠－鑫傳家(美)3年', rate: 30.0, bonus: true, mkt: '行投350%', note: '6年末保額3倍'},
+    {code: 'ARLPLN16', name: '保誠－鑫福安康(台)3年', rate: 18.0, bonus: true, mkt: '行投700%', note: '含癌症一次金'},
+    {code: 'ARLPLU29', name: '保誠－鑫美傳家(美)3年', rate: 30.0, bonus: true, mkt: '行投400%', note: '6年末保額4倍'},
+    {code: 'ARLPLN11', name: '保誠－鑫滿傳家(台)3年', rate: 25.0, bonus: true, mkt: '行投400%', note: '6年末保額2.5倍'},
+    {code: 'ACLPLN3', name: '保誠－享利一生(台)躉繳', rate: 3.5, bonus: true, mkt: '行投200%', note: '台幣分紅躉單首選'},
+    {code: 'ACLPEN26', name: '保誠－享利雙收(台)3年', rate: 15.0, bonus: true, mkt: '行投350%', note: '台幣還本分紅'},
+    {code: 'ACLPEN27', name: '保誠－樂利雙收(台)3年', rate: 15.0, bonus: true, mkt: '行投350%', note: '7年起年年領'},
+    {code: '誠億滿滿', name: '保誠－誠億滿滿(壽險)躉繳', rate: 6.5, bonus: true, mkt: '行投250%', note: '投資型躉單'},
+    {code: '誠億滿滿', name: '保誠－誠億滿滿(年金)躉繳', rate: 6.5, bonus: true, mkt: '行投250%', note: '投資型年金'},
+    {code: 'ACCNTB1', name: '保誠－一保五享(台)20年', rate: 77.0, bonus: true, mkt: '行投300%', note: '一張保單五項保障'},
+    {code: 'P2A08', name: '新光－美利多倍(美)8年', rate: 90.0, bonus: true, mkt: '行投300%', note: '首年高保額8.3倍、內含豁免、34萬直達曼谷'},
+    {code: 'JZA', name: '新光－美鑽傳家(美)5年', rate: 55.0, bonus: false, mkt: '', note: '6年保本、期滿3倍保額'},
+    {code: 'JZA', name: '新光－美鑽傳家(美)6年', rate: 58.0, bonus: false, mkt: '', note: '6年保本、續繳佣多20%'},
+    {code: 'JZA', name: '新光－美鑽傳家(美)8年', rate: 78.0, bonus: true, mkt: '行投385%', note: '首年4倍保額、第9年保本、30萬直達曼谷'},
+    {code: 'WZA', name: '新光－美鑽長青(美)8年', rate: 65.0, bonus: true, mkt: '行投300%', note: '免體檢額度高、第7年保本'},
+    {code: 'TBA', name: '新光－美好人生(美)2年', rate: 20.0, bonus: false, mkt: '', note: '繳費期滿3倍保額、5年保本'},
+    {code: 'TBA', name: '新光－美好人生(美)6年', rate: 50.0, bonus: true, mkt: '行投450%', note: '3.5倍保額、7年保本'},
+    {code: 'TBA', name: '新光－美好人生(美)10年', rate: 70.0, bonus: false, mkt: '', note: '3.5倍保額、10年保本'},
+    {code: 'TBA', name: '新光－美好人生(美)20年', rate: 90.0, bonus: false, mkt: '', note: '12年快速保本、長年期首選'},
+    {code: 'NWA', name: '新光－鑫添傳家(台)6年', rate: 32.0, bonus: true, mkt: '行投450%', note: '第6年保額激增、免體檢'},
+    {code: 'SEA', name: '新光－添添富貴(台)6年', rate: 40.0, bonus: true, mkt: '行投250%', note: '保障＋儲蓄、可加醫療附約'},
+    {code: 'SEA', name: '新光－添添富貴(台)10年', rate: 55.0, bonus: true, mkt: '行投250%', note: '保障＋儲蓄'},
+    {code: 'SEA', name: '新光－添添富貴(台)20年', rate: 82.0, bonus: true, mkt: '行投250%', note: '保障＋儲蓄'},
+    {code: 'NXA', name: '新光－鑫好傳家(台)6年', rate: 47.0, bonus: true, mkt: '行投250%', note: '首年近12倍保額'},
+    {code: 'NXA', name: '新光－鑫好傳家(台)10年', rate: 66.0, bonus: false, mkt: '', note: '首年近20倍保額'},
+    {code: 'NXA', name: '新光－鑫好傳家(台)20年', rate: 86.0, bonus: false, mkt: '', note: '首年近33倍保額、17年保本'},
+    {code: 'NLA', name: '新光－永康傳家(台)6年', rate: 40.0, bonus: true, mkt: '行投400%', note: '全程2倍保額'},
+    {code: 'U5', name: '新光－新呵護安心(台)1年', rate: 32.0, bonus: false, mkt: '', note: '主流實支、無年度上限'},
+    {code: 'WGA', name: '新光－GO平安(台)6年', rate: 30.0, bonus: false, mkt: '', note: '終身意外險、可搭醫療'},
+    {code: 'WGA', name: '新光－GO平安(台)10年', rate: 40.0, bonus: false, mkt: '', note: '終身意外險'},
+    {code: 'WGA', name: '新光－GO平安(台)20年', rate: 50.0, bonus: false, mkt: '', note: '終身意外險'},
+    {code: 'MYA', name: '新光－卡安心(台)10年', rate: 45.0, bonus: false, mkt: '', note: '85歲滿期重大傷病'},
+    {code: 'MYA', name: '新光－卡安心(台)15年', rate: 55.0, bonus: false, mkt: '', note: '重大傷病保障'},
+    {code: 'MYA', name: '新光－卡安心(台)20年', rate: 75.0, bonus: false, mkt: '', note: '高齡重大傷病'},
+    {code: 'FCA', name: '新光－珍愛健康(台)10年', rate: 50.0, bonus: false, mkt: '', note: '終身癌症一次金'},
+    {code: 'FCA', name: '新光－珍愛健康(台)15年', rate: 60.0, bonus: false, mkt: '', note: '終身癌症一次金'},
+    {code: 'FCA', name: '新光－珍愛健康(台)20年', rate: 70.0, bonus: false, mkt: '', note: '終身癌症一次金'},
+    {code: 'D3A', name: '新光－新依靠A型(台)10年', rate: 52.0, bonus: false, mkt: '', note: '長照型保障'},
+    {code: 'D3A', name: '新光－新依靠A型(台)20年', rate: 72.0, bonus: false, mkt: '', note: '長照型保障'},
+    {code: 'D3A', name: '新光－新依靠A型(台)30年', rate: 75.0, bonus: false, mkt: '', note: '長照型保障'},
+    {code: 'N3A', name: '新光－新依靠B型(台)10年', rate: 52.0, bonus: false, mkt: '', note: '長照型保障'},
+    {code: 'N3A', name: '新光－新依靠B型(台)20年', rate: 72.0, bonus: false, mkt: '', note: '長照型保障'},
+    {code: 'N3A', name: '新光－新依靠B型(台)30年', rate: 75.0, bonus: false, mkt: '', note: '長照型保障'},
+    {code: 'R3', name: '新光－醫實之選(台)10年', rate: 45.0, bonus: false, mkt: '', note: '終身醫療、76歲後實支'},
+    {code: 'R3', name: '新光－醫實之選(台)20年', rate: 80.0, bonus: false, mkt: '', note: '終身醫療'},
+    {code: 'R3', name: '新光－醫實之選(台)30年', rate: 80.0, bonus: false, mkt: '', note: '終身醫療'},
+    {code: '超吉馬利', name: '新光－超吉馬利(壽險)躉繳', rate: 7.0, bonus: false, mkt: '', note: '長照一次金6倍、1000%計績'},
+    {code: '超吉馬利', name: '新光－超吉馬利(年金)躉繳', rate: 7.0, bonus: false, mkt: '', note: '年金型長照'},
+    {code: '超亮利', name: '新光－超亮利(壽險)躉繳', rate: 6.3, bonus: true, mkt: '行投—', note: '收4綁4、藍勾勾'},
+    {code: '超亮利', name: '新光－超亮利(年金)躉繳', rate: 4.0, bonus: true, mkt: '行投—', note: '收4綁4、藍勾勾'},
+    {code: 'USP7EN', name: '新光－發拉利(美)躉繳', rate: 3.5, bonus: true, mkt: '', note: '預定利率4.1%'},
+    {code: 'UISLWLH', name: '新光－大樂美(美)6年', rate: 41.0, bonus: true, mkt: '', note: '首年13.4倍、7年保本'},
+    {code: 'UISLWLH', name: '新光－大樂美(美)10年', rate: 50.0, bonus: true, mkt: '', note: '首年21倍、10年保本'},
+    {code: 'UISLWLH', name: '新光－大樂美(美)20年', rate: 89.0, bonus: true, mkt: '', note: '首年36倍、13年保本'},
+    {code: 'USRBE1', name: '新光－美利達(美)6年', rate: 41.0, bonus: true, mkt: '', note: '第3年4.2倍、6年保本'},
+    {code: 'USRBE1', name: '新光－美利達(美)8年', rate: 45.0, bonus: true, mkt: '', note: '第3年4.4倍、8年保本'},
+    {code: 'USRBE1', name: '新光－美利達(美)10年', rate: 50.0, bonus: true, mkt: '', note: '第3年6.7倍、9年保本'},
+    {code: 'USRBE1', name: '新光－美利達(美)20年', rate: 89.0, bonus: true, mkt: '', note: '第3年11.5倍、12年保本'},
+    {code: 'UISRB3', name: '新光－美保金讚(美)6年', rate: 41.0, bonus: true, mkt: '', note: '第3年4.2倍、6年保本'},
+    {code: 'UISRB3', name: '新光－美保金讚(美)10年', rate: 50.0, bonus: true, mkt: '', note: '第3年6.7倍、10年保本'},
+    {code: 'UISRB3', name: '新光－美保金讚(美)20年', rate: 89.0, bonus: true, mkt: '', note: '第3年11.5倍、20年保本'},
+    {code: 'NISRW1', name: '新光－台鑫金讚(台)6年', rate: 30.0, bonus: true, mkt: '', note: '第7年保本、60萬直達曼谷'},
+    {code: 'NISRW1', name: '新光－台鑫金讚(台)8年', rate: 40.0, bonus: true, mkt: '', note: '第9年保本'},
+    {code: 'NISRW1', name: '新光－台鑫金讚(台)10年', rate: 45.0, bonus: true, mkt: '', note: '第11年保本'},
+    {code: 'NISRW1', name: '新光－台鑫金讚(台)20年', rate: 82.0, bonus: true, mkt: '', note: '第14年保本'},
+    {code: 'UPD012', name: '新光－美鴻世代(美)躉繳', rate: 12.0, bonus: false, mkt: '', note: '美式分紅、6年保本'},
+    {code: 'UPD022', name: '新光－美鴻世代(美)2年', rate: 0, bonus: false, mkt: '', note: '美式分紅、6年保本'},
+    {code: 'UPD061', name: '新光－美鴻添富(美)6年', rate: 54.0, bonus: false, mkt: '', note: '6年期5.9倍保障'},
+    {code: 'UPD0101', name: '新光－美鴻添富(美)10年', rate: 65.0, bonus: false, mkt: '', note: '10年期5.3倍保障'},
+    {code: 'SPUILE', name: '新光－鑫好美(美)躉繳', rate: 3.9, bonus: true, mkt: '', note: '第2年保本'},
+    {code: 'SPUILE', name: '新光－鑫好美(美)2年', rate: 12.0, bonus: true, mkt: '', note: '第3年保本'},
+    {code: 'SPTIDA', name: '新光－台享富貴(台)躉繳', rate: 8.0, bonus: true, mkt: '', note: '6年保本、免體檢'},
+    {code: 'P2TIDA', name: '新光－台享富貴(台)2年', rate: 15.0, bonus: true, mkt: '', note: '6年保本'},
+    {code: 'NISRWLC', name: '台新－台有利(台)3年', rate: 11.0, bonus: true, mkt: '', note: '台幣還本、少見三年期'},
+    {code: 'TAL011', name: '新光－台鑫旺(台)躉繳', rate: 4.0, bonus: true, mkt: '', note: '中分紅6年保本'},
+    {code: 'TAR021', name: '新光－台新雙盈(台)2年', rate: 12.0, bonus: true, mkt: '', note: '每年還本、6年保本'},
+    {code: 'TAR031', name: '新光－台新雙盈(台)3年', rate: 20.0, bonus: false, mkt: '', note: '每年還本、6年保本'},
+    {code: 'BT1', name: '遠雄－美滿固特益(美)躉繳', rate: 3.5, bonus: true, mkt: '行投515%', note: '預定利率4.1%、7年領回約127%、500萬直達曼谷'},
+    {code: 'BQ1', name: '遠雄－美滿美利固(美)躉繳', rate: 4.0, bonus: true, mkt: '行投400%', note: '預定利率4.1%、10年領回約140%'},
+    {code: 'BO1', name: '遠雄－美滿美利旺(美)躉繳', rate: 6.1, bonus: false, mkt: '', note: '2年保本、1.5倍保障、美躉高佣'},
+    {code: 'BI1', name: '遠雄－美滿超多旺2(美)躉繳', rate: 5.5, bonus: false, mkt: '', note: '1年繳、4%增值、2年保本'},
+    {code: 'WQ1', name: '遠雄－美滿雄go利2(台)躉繳', rate: 3.5, bonus: false, mkt: '', note: '宣告2.75%、第二年末保本'},
+    {code: 'WR1', name: '遠雄－美滿雄福利2(台)躉繳', rate: 3.0, bonus: true, mkt: '行投1000%', note: '3年保本、藍勾勾、300萬直達曼谷'},
+    {code: 'WO1', name: '遠雄－傳富雄保倍2(台)躉繳', rate: 11.0, bonus: false, mkt: '', note: '第三年2.7倍保障、6年保本'},
+    {code: 'BB1', name: '遠雄－美滿美利讚(美)2年', rate: 14.0, bonus: false, mkt: '', note: '3年保本、最高78歲可投保'},
+    {code: 'SY1', name: '遠雄－傳富萬寶龍(美)躉繳', rate: 13.5, bonus: true, mkt: '行投400%', note: '第4年起3倍保額'},
+    {code: 'SY1', name: '遠雄－傳富萬寶龍(美)2年', rate: 27.0, bonus: true, mkt: '行投400%', note: '2年期美元高佣'},
+    {code: 'BH1', name: '遠雄－傳富萬豪(美)躉繳', rate: 13.0, bonus: false, mkt: '行投450%', note: '第3年起5倍保額'},
+    {code: 'BH1', name: '遠雄－傳富萬豪(美)2年', rate: 26.0, bonus: false, mkt: '行投450%', note: '第3年起5倍保額'},
+    {code: 'SX1', name: '遠雄－富貴鑽美利(美)2年', rate: 10.0, bonus: false, mkt: '', note: '前六年還本率2.5%'},
+    {code: 'SX1', name: '遠雄－富貴鑽美利(美)3年', rate: 16.0, bonus: false, mkt: '', note: '前六年還本率2.8%'},
+    {code: 'WH1', name: '遠雄－傳富聚鑫(台)6年', rate: 32.0, bonus: true, mkt: '行投450%', note: '首年15倍保障'},
+    {code: 'WH1', name: '遠雄－傳富聚鑫(台)7年', rate: 42.0, bonus: true, mkt: '', note: '首年17倍保障'},
+    {code: '一生傳富', name: '凱基－一生傳富(壽險)躉繳', rate: 7.0, bonus: true, mkt: '行投500%', note: '第7回生命表、260萬直達曼谷'},
+    {code: '一生傳富', name: '凱基－一生傳富(年金)躉繳', rate: 7.0, bonus: true, mkt: '行投500%', note: '第7回生命表'},
+    {code: '招財進保', name: '凱基－招財進保(壽險)躉繳', rate: 6.5, bonus: true, mkt: '行投350%', note: '收4綁4、低費率'},
+    {code: '招財進保', name: '凱基－招財進保(年金)躉繳', rate: 6.5, bonus: true, mkt: '行投350%', note: '收4綁4'},
+    {code: '5UEC', name: '凱基－美利固(美)躉繳', rate: 4.0, bonus: false, mkt: '', note: '7年領回約124%'},
+    {code: '5UED', name: '凱基－美利固(美)2年', rate: 8.0, bonus: false, mkt: '', note: '2年期養老險'},
+    {code: '6U3Y', name: '凱基－幸福美滿(美)2年', rate: 24.5, bonus: true, mkt: '行投350%', note: '首年3倍保額'},
+    {code: '6U3Y', name: '凱基－幸福美滿(美)6年', rate: 50.0, bonus: true, mkt: '行投500%', note: '財富傳承工具'},
+    {code: '6U3Y', name: '凱基－幸福美滿(美)8年', rate: 55.0, bonus: true, mkt: '行投600%', note: '高槓桿傳承'},
+    {code: '6UC4', name: '凱基－傳富久安(美)6年', rate: 40.0, bonus: true, mkt: '行投350%', note: '6年保本、2.5倍保障'},
+    {code: '6UC4', name: '凱基－傳富久安(美)10年', rate: 46.0, bonus: true, mkt: '行投450%', note: '8年保本'},
+    {code: '5UE9', name: '凱基－富貴傳家(美)2年', rate: 25.0, bonus: true, mkt: '行投400%', note: '分紅型傳承'},
+    {code: '5UE9', name: '凱基－富貴傳家(美)6年', rate: 51.0, bonus: true, mkt: '行投400%', note: '分紅型傳承'},
+    {code: '5106', name: '凱基－愛分享(台)3年', rate: 18.0, bonus: true, mkt: '行投400%', note: '年年還本'},
+    {code: '臻鑽發發', name: '台灣－臻鑽發發(壽險)躉繳', rate: 6.8, bonus: true, mkt: '行投270%', note: '收3綁3、藍勾勾、500萬直達曼谷'},
+    {code: '臻鑽發發', name: '台灣－臻鑽發發(年金)躉繳', rate: 6.6, bonus: true, mkt: '行投273%', note: '收3綁3、藍勾勾'},
+    {code: '臻鑽旺旺', name: '台灣－臻鑽旺旺(壽險)躉繳', rate: 7.0, bonus: true, mkt: '行投370%', note: '收4綁4、藍勾勾'},
+    {code: '臻鑽旺旺', name: '台灣－臻鑽旺旺(年金)躉繳', rate: 7.0, bonus: true, mkt: '行投370%', note: '收4綁4'},
+    {code: 'NITA2202', name: '台灣－臻鑽年年(台美)3年', rate: 5.5, bonus: true, mkt: '行投300%', note: '罕見月配息年金、弱體可'},
+    {code: 'NUEW0101', name: '台灣－美利富(美)躉繳', rate: 3.8, bonus: false, mkt: '', note: '7年養老險'},
+    {code: 'NUEW0201', name: '台灣－多美富(美)躉繳', rate: 3.8, bonus: false, mkt: '', note: '10年養老險'},
+    {code: 'NUEW0201', name: '台灣－多美富(美)2年', rate: 7.0, bonus: true, mkt: '行投350%', note: '2年期養老險'},
+    {code: 'NUIW5902', name: '台灣－吉美得(美)2年', rate: 10.0, bonus: true, mkt: '行投250%', note: '台壽短單保價'},
+    {code: 'NTIW1502', name: '台灣－金得利(台)躉繳', rate: 4.0, bonus: true, mkt: '行投200%', note: '台躉神單、可刷卡'},
+    {code: 'NTIW1802', name: '台灣－金得利(台)2年', rate: 9.0, bonus: true, mkt: '行投250%', note: '4年保本'},
+    {code: 'NTIC0801', name: '台灣－多享利(台)2年', rate: 12.0, bonus: true, mkt: '行投200%', note: '生存金年年領'},
+    {code: 'NUIE0102', name: '台灣－美利樂(美)躉繳', rate: 4.2, bonus: false, mkt: '', note: '7年養老險'},
+    {code: 'NAIE0102', name: '台灣－澳利樂(澳)躉繳', rate: 3.8, bonus: false, mkt: '', note: '7年養老險'},
+    {code: 'NTIW1602', name: '台灣－金福利(台)躉繳', rate: 8.0, bonus: true, mkt: '行投250%', note: '高保額、可刷卡'},
+    {code: 'NTIW1602', name: '台灣－金福利(台)2年', rate: 16.0, bonus: true, mkt: '行投250%', note: '高保額短單'},
+    {code: 'NUIW5603', name: '台灣－臻美利(美)3年', rate: 28.5, bonus: true, mkt: '行投200%', note: '第4年即保本'},
+    {code: 'NUIW5603', name: '台灣－臻美利(美)7年', rate: 51.0, bonus: false, mkt: '', note: '第7年保本、500萬免體檢'},
+    {code: 'NUIW5603', name: '台灣－臻美利(美)10年', rate: 56.0, bonus: false, mkt: '', note: '第8年保本'},
+    {code: 'NUIW7302', name: '台灣－臻美滿(美)3年', rate: 28.5, bonus: true, mkt: '行投200%', note: '第3年保本'},
+    {code: 'NUIW7302', name: '台灣－臻美滿(美)6年', rate: 46.0, bonus: false, mkt: '', note: '第6年保本'},
+    {code: 'NUIW7302', name: '台灣－臻美滿(美)7年', rate: 51.0, bonus: false, mkt: '', note: '第7年保本'},
+    {code: 'NUIW7302', name: '台灣－臻美滿(美)10年', rate: 56.0, bonus: false, mkt: '', note: '第9年保本'},
+    {code: 'NUIW8101', name: '台灣－臻美福(美)8年', rate: 60.0, bonus: true, mkt: '行投400%', note: '首年3倍終身'},
+    {code: 'NTIW1902', name: '台灣－臻得利(台)3年', rate: 25.0, bonus: false, mkt: '', note: '台幣版臻美利'},
+    {code: 'NUIW6502', name: '台灣－保利美(美)6年', rate: 47.0, bonus: false, mkt: '', note: '第4年5倍保額'},
+    {code: 'NUIW6602', name: '台灣－美鑫美利(美)6年', rate: 32.0, bonus: false, mkt: '', note: '高保額22倍'},
+    {code: 'NUIW6602', name: '台灣－美鑫美利(美)8年', rate: 40.0, bonus: false, mkt: '', note: '高保額29倍'},
+    {code: 'NUIW6602', name: '台灣－美鑫美利(美)20年', rate: 73.0, bonus: false, mkt: '', note: '高保額60倍'},
+    {code: 'NUIC1101', name: '台灣－美鑫樂退(美)3年', rate: 26.5, bonus: true, mkt: '行投250%', note: '指定樂齡給付'},
+    {code: 'NUIC1101', name: '台灣－美鑫樂退(美)6年', rate: 40.0, bonus: false, mkt: '', note: '樂齡給付'},
+    {code: 'NUIC1101', name: '台灣－美鑫樂退(美)10年', rate: 48.0, bonus: false, mkt: '', note: '樂齡給付'},
+    {code: 'NUIW6802', name: '台灣－智庫鑫美(美)8年', rate: 59.0, bonus: false, mkt: '', note: '滿6年高保額'},
+    {code: 'NTIW0903', name: '台灣－珍多寶(台)2年', rate: 7.0, bonus: false, mkt: '', note: '第3年保本'},
+    {code: 'NTIW0903', name: '台灣－珍多寶(台)6年', rate: 26.0, bonus: false, mkt: '', note: '第6年保本'},
+    {code: 'NUPW0201', name: '台灣－美世長紅(美)6年', rate: 46.0, bonus: true, mkt: '行投400%', note: '中分紅保本'},
+    {code: 'NUPW0401', name: '台灣－美紅勝利(美)躉繳', rate: 14.5, bonus: false, mkt: '', note: '第4年7倍保障'},
+    {code: 'NUPW0401', name: '台灣－美紅勝利(美)2年', rate: 28.0, bonus: true, mkt: '行投150%', note: '第4年6倍保障'},
+    {code: 'NUPC0101', name: '台灣－美紅鑽(美)2年', rate: 14.0, bonus: false, mkt: '', note: '6年保值104%'},
+    {code: 'NUPW0101', name: '台灣－美紅旺(美)6年', rate: 46.0, bonus: false, mkt: '', note: '台壽高保障分紅'},
+    {code: 'NTPW0101', name: '台灣－紅利旺(台)躉繳', rate: 4.0, bonus: false, mkt: '', note: '中分紅3.5%'},
+    {code: 'NTPW0101', name: '台灣－紅利旺(台)2年', rate: 13.0, bonus: false, mkt: '', note: '分紅還本'},
+    {code: 'NTPW0101', name: '台灣－紅利旺(台)6年', rate: 27.0, bonus: false, mkt: '', note: '分紅保本'},
+    {code: 'NTPC0101', name: '台灣－吉享紅(台)2年', rate: 12.0, bonus: false, mkt: '', note: '年年還本'},
+    {code: 'NUIW7601', name: '台灣－美世多(美)4年', rate: 48.0, bonus: false, mkt: '', note: '6年保本'},
+    {code: 'VXLTZ', name: '安聯－10來旺(彈性)', rate: 35.0, bonus: false, mkt: '', note: '年化計績、1080%'},
+    {code: '吉利發發', name: '安聯－吉利發發(壽險)躉繳', rate: 6.3, bonus: false, mkt: '', note: '收4綁4'},
+    {code: '吉利發發', name: '安聯－吉利發發(年金)躉繳', rate: 5.2, bonus: false, mkt: '', note: '收4綁4'},
+    {code: '金采年華', name: '法巴－金采年華(壽險)躉繳', rate: 6.3, bonus: true, mkt: '行投400%', note: '收4綁5、藍勾勾'},
+    {code: '金采年華', name: '法巴－金采年華(年金)躉繳', rate: 6.3, bonus: true, mkt: '行投400%', note: ''},
+    {code: '鑫滿意足', name: '法巴－鑫滿意足(壽險)躉繳', rate: 7.0, bonus: true, mkt: '行投300%', note: '低費率'},
+    {code: '鑫滿意足', name: '法巴－鑫滿意足(年金)躉繳', rate: 7.0, bonus: true, mkt: '行投300%', note: ''},
+    {code: '富貴大贏家', name: '安達－富貴大贏家(壽險)躉繳', rate: 6.5, bonus: false, mkt: '', note: '收4綁5'},
+    {code: '富貴大贏家', name: '安達－富貴大贏家(年金)躉繳', rate: 6.5, bonus: false, mkt: '', note: '收4綁5'},
+    {code: '智富贏家', name: '安達－智富贏家(壽險)躉繳', rate: 5.0, bonus: false, mkt: '', note: '收4綁2'},
+    {code: '智富贏家', name: '安達－智富贏家(年金)躉繳', rate: 5.0, bonus: false, mkt: '', note: '收4綁2'},
+    {code: '新幸福成雙', name: '安達－新幸福成雙(彈性)', rate: 42.0, bonus: false, mkt: '', note: '年化計績、刷卡'},
+    {code: '鴻利鑫喜', name: '安達－鴻利鑫喜(彈性)', rate: 35.0, bonus: false, mkt: '', note: '年化計績'},
+    {code: 'PFU', name: '富邦－美滿長紅(美)躉繳', rate: 3.3, bonus: false, mkt: '', note: '分紅保單'},
+    {code: 'PFU', name: '富邦－美滿長紅(美)2年', rate: 8.25, bonus: false, mkt: '', note: '2年期分紅'},
+    {code: 'PAO', name: '富邦－富裕長紅(台)躉繳', rate: 3.7, bonus: false, mkt: '', note: '台幣分紅'},
+    {code: 'SAZ', name: '富邦－享美鑫(美)躉繳', rate: 2.5, bonus: false, mkt: '', note: '即期年金'},
+    {code: 'SBA', name: '富邦－鑫樂悠(台)躉繳', rate: 2.5, bonus: false, mkt: '', note: '即期年金'},
+    {code: 'SBC', name: '富邦－鑫享(美)躉繳', rate: 2.5, bonus: false, mkt: '', note: '即期年金'},
+    {code: 'ICB', name: '富邦－圓滿鑽(台)躉繳', rate: 2.55, bonus: false, mkt: '', note: '利變增額'},
+    {code: 'PFK', name: '富邦－智富紅運(美)躉繳', rate: 11.5, bonus: false, mkt: '', note: '分紅型'},
+    {code: 'PFK', name: '富邦－智富紅運(美)2年', rate: 21.5, bonus: false, mkt: '', note: '2年期分紅'},
+    {code: 'PFE', name: '富邦－雙美紅運(美)2年', rate: 8.0, bonus: false, mkt: '', note: '年年領'},
+    {code: 'PAG', name: '富邦－紅運多多(台)3年', rate: 12.0, bonus: false, mkt: '', note: '還本分紅'},
+    {code: 'PFV', name: '富邦－美年加鑫(美)2年', rate: 8.0, bonus: false, mkt: '', note: '分紅保單'},
+    {code: 'DCE', name: '全球-醫卡讚85重傷', rate: 85, bonus: false, mkt: '', note: '主約王牌'},
+    {code: 'XDE', name: '全球-重傷附約(XDE)', rate: 24, bonus: false, mkt: '', note: '15%永續'},
+    {code: 'XHC', name: '全球-實足滿意(XHC)', rate: 20, bonus: false, mkt: '', note: '6年15%/7年7%'},
+    {code: 'XHO', name: '全球-自負額(XHO)', rate: 20, bonus: false, mkt: '', note: '6年15%/7年7%'},
+    {code: 'XCF', name: '全球-臻心一意防癌', rate: 23, bonus: false, mkt: '', note: '15%永續'},
+    {code: 'MIR', name: '全球-住院醫療(MIR)', rate: 24, bonus: false, mkt: '', note: '16%永續'},
+    {code: 'XAN', name: '全球-臻平安傷害', rate: 24, bonus: false, mkt: '', note: '16%永續'},
+    {code: 'XMBN', name: '全球-新傷害醫療', rate: 4, bonus: false, mkt: '', note: '12%永續'}
+];
+
+    let myChart = null; 
+
+    // --- 通用函數 ---
+    function formatMoney(num) {
+        return "$" + Math.floor(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function switchTab(tabId, btnElement) {
+        document.querySelectorAll('.section').forEach(el => el.style.display = 'none');
+        document.getElementById('tab-' + tabId).style.display = 'block';
+
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        if(btnElement) btnElement.classList.add('active');
+
+        // 控制全域設定卡片的顯示 (只在收入和利潤頁顯示)
+        const globalCard = document.getElementById('globalSettingsCard');
+        if (tabId === 'income' || tabId === 'manager') {
+            globalCard.style.display = 'block';
+        } else {
+            globalCard.style.display = 'none';
+        }
+
+        recalcAll();
+    }
+
+    function setRenewalMode(mode) {
+        document.getElementById('renewal-forward').style.display = mode === 'forward' ? 'block' : 'none';
+        document.getElementById('renewal-reverse').style.display = mode === 'reverse' ? 'block' : 'none';
+        
+        document.querySelectorAll('.sub-tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        if(mode === 'reverse') calcGoal();
+        else calcRenewal();
+    }
+
+    function recalcAll() {
+        calcIncome();
+        calcManager();
+        calcLadder();
+        calcRenewal();
+        calcGoal();
+        calcOrg();
+    }
+
+    // --- 計算邏輯 ---
+
+    // 1. 收入
+    function calcIncome() {
+        const premium = parseFloat(document.getElementById('incomePremium').value) || 0;
+        const fybRate = parseFloat(document.getElementById('fybRate').value) / 100;
+        const hasBonus = document.getElementById('bonusCheck').checked;
+        
+        const fyb = premium * fybRate;
+        const bonusAmount = hasBonus ? (fyb * 0.10) : 0;
+        
+        let html = '';
+        ranks.forEach(r => {
+            const baseSalary = fyb * r.k;
+            const total = baseSalary + bonusAmount;
+            
+            html += `
+                <tr>
+                    <td>
+                        <div style="font-weight:600;">${r.name}</div>
+                        <div style="font-size:0.75rem; color:#888;">${Math.round(r.k*100)}%</div>
+                    </td>
+                    <td class="money">${formatMoney(baseSalary)}</td>
+                    <td class="money">
+                        ${hasBonus ? `<span class="bonus-text">+${formatMoney(bonusAmount)}</span>` : '<span style="color:#ccc;">-</span>'}
+                    </td>
+                    <td class="money highlight">${formatMoney(total)}</td>
+                </tr>
+            `;
+        });
+        document.getElementById('incomeTableBody').innerHTML = html;
+    }
+
+    // 2. 主管利潤
+    function calcManager() {
+        const myK = parseFloat(document.getElementById('mgrMyRank').value);
+        const recruitK = parseFloat(document.getElementById('mgrRecruitRank').value);
+        const premium = parseFloat(document.getElementById('mgrPremium').value) || 0;
+        const fybRate = parseFloat(document.getElementById('fybRate').value) / 100;
+        const fyb = premium * fybRate;
+        let profit = 0;
+        let note = '';
+
+        if (myK > recruitK) {
+            const spread = myK - recruitK;
+            profit = fyb * spread;
+            note = `利潤差額: <b>${(spread*100).toFixed(0)}%</b><br>(您 ${(myK*100).toFixed(0)}% - 他 ${(recruitK*100).toFixed(0)}%)`;
+        } else {
+            profit = fyb * 0.02;
+            note = `啟動「推薦獎金」<br>FYB × 2% (發放永續)`;
+            if (myK < recruitK) note = "<span style='color:var(--primary); font-weight:bold;'>⚠️ 下屬職級高於您</span><br>僅領 2% 推薦獎金";
+        }
+
+        document.getElementById('mgrProfit').innerHTML = formatMoney(profit);
+        document.getElementById('mgrNote').innerHTML = note;
+    }
+
+    // 3. 晉升價值
+    function calcLadder() {
+        const getRankByK = (k) => ranks.find(r => Math.abs(r.k - k) < 0.001) || ranks[6];
+        const myStartK = parseFloat(document.getElementById('ladMyRank').value);
+        const myStartRankObj = getRankByK(myStartK);
+        let currentMyIdx = myStartRankObj.idx;
+
+        const startIdx = parseInt(document.getElementById('ladStartRank').value);
+        const endIdx = parseInt(document.getElementById('ladEndRank').value);
+        const isCoPromo = document.getElementById('coPromoCheck').checked;
+        
+        const listEl = document.getElementById('ladderStepsList');
+        const totalEl = document.getElementById('ladderTotal');
+        listEl.innerHTML = '';
+        
+        if (startIdx >= endIdx) {
+            listEl.innerHTML = '<div style="padding:20px; text-align:center; color:#888;">目標職級需高於起點職級</div>';
+            totalEl.innerHTML = '$0';
+            return;
+        }
+
+        let totalValue = 0;
+        let html = '';
+        const renewalMultiplier = 0.93; 
+
+        steps.forEach(step => {
+            if (step.from >= startIdx && step.to <= endIdx) {
+                const recruitRankObj = ranks[step.from]; 
+                const recruitK = recruitRankObj.k;
+                let myCurrentRankObj = ranks[currentMyIdx];
+                let spread = 0;
+                let spreadLabel = '';
+                let promoBadge = '';
+
+                if (myCurrentRankObj.k > recruitK) {
+                    spread = myCurrentRankObj.k - recruitK;
+                    spreadLabel = `差額 ${(spread*100).toFixed(0)}%`;
+                } else {
+                    spread = 0.02; 
+                    spreadLabel = `推薦 2%`;
+                }
+
+                let rowClass = 'ladder-step';
+                let rankDisplay = `您: ${myCurrentRankObj.name}`;
+                
+                if (isCoPromo && currentMyIdx > myStartRankObj.idx) {
+                    rowClass += ' promo-active';
+                    promoBadge = `<span class="badge-up">您已晉升</span>`;
+                }
+
+                const stepFYB = step.gap; 
+                const stepIncome = stepFYB * spread; 
+                const stepRenewal = stepIncome * renewalMultiplier; 
+                const stepTotal = stepIncome + stepRenewal;
+                totalValue += stepTotal;
+
+                html += `
+                    <div class="${rowClass}">
+                        <div class="step-info">
+                            <div class="step-title">${recruitRankObj.name} ⮕ ${ranks[step.to].name}</div>
+                            <div style="font-size:0.8rem; color:#555; margin-bottom:2px;">
+                                ${promoBadge}${rankDisplay}
+                            </div>
+                            <div class="step-desc">業績量: ${stepFYB/10000}萬 | ${spreadLabel}</div>
+                        </div>
+                        <div class="step-money">+${formatMoney(stepTotal)}</div>
+                    </div>
+                `;
+
+                if (isCoPromo && currentMyIdx < 6) currentMyIdx++;
+            }
+        });
+        listEl.innerHTML = html;
+        totalEl.innerHTML = formatMoney(totalValue);
+    }
+
+    // 4. 續期水管 (含 Chart.js)
+    function calcRenewal() {
+        const rankK = parseFloat(document.getElementById('renRank').value);
+        const clients = parseFloat(document.getElementById('renClientCount').value) || 0;
+        
+        let html = '';
+        const chartLabels = [];
+        const chartData = [];
+        
+        renewalModel.forEach(d => {
+            const myIncome = Math.floor(d.c * clients * rankK);
+            
+            // 準備圖表數據
+            chartLabels.push(`${d.age}歲`);
+            chartData.push(myIncome);
+
+            let trend = '';
+            if (d.y === 11) trend = '<span class="trend-up">↑ 通膨紅利</span>';
+            if (d.y === 16) trend = '<span class="trend-up">↑ 通膨紅利</span>';
+            if (d.y === 20) trend = '<span class="trend-up">MAX</span>';
+            if (d.y >= 30) trend = '<span class="trend-super">養老金</span>';
+
+            html += `
+                <tr>
+                    <td>第 ${d.y} 年 <small style="color:#999;">(${d.age}歲)</small></td>
+                    <td>${formatMoney(d.p)} <small style="color:#999;">x${clients}</small></td>
+                    <td class="money highlight">
+                        ${formatMoney(myIncome)}${trend}
+                    </td>
+                </tr>
+            `;
+        });
+        document.getElementById('renewalTable').innerHTML = html;
+        
+        // 繪製圖表
+        renderChart(chartLabels, chartData);
+    }
+    
+    function renderChart(labels, data) {
+        const ctx = document.getElementById('renewalChart').getContext('2d');
+        
+        if (myChart) {
+            myChart.destroy(); 
+        }
+        
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(211, 47, 47, 0.6)'); 
+        gradient.addColorStop(1, 'rgba(211, 47, 47, 0.0)'); 
+
+        myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '預估年被動收入',
+                    data: data,
+                    borderColor: '#d32f2f',
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#d32f2f',
+                    pointRadius: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f0f0f0' } },
+                    x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } }
+                }
+            }
+        });
+    }
+
+    // 4. 反推
+    function calcGoal() {
+        const goalMonthly = parseFloat(document.getElementById('goalIncome').value) || 0;
+        const goalAnnual = goalMonthly * 12;
+        const rankK = parseFloat(document.getElementById('goalRank').value);
+        
+        const rawUnitIncome = 5175; // Y2 base
+        const myUnitIncome = rawUnitIncome * rankK;
+        
+        const requiredClients = Math.ceil(goalAnnual / myUnitIncome);
+        const requiredTotalP = requiredClients * 45410; 
+        
+        document.getElementById('goalClientCount').innerHTML = requiredClients + " 人";
+        document.getElementById('goalTotalPremium').innerHTML = formatMoney(requiredTotalP);
+    }
+
+    // 5. 組織全貌
+    function calcOrg() {
+        const people = parseFloat(document.getElementById('orgPeople').value) || 0;
+        const perCapita = parseFloat(document.getElementById('orgPerCapita').value) || 0;
+        const spreadRate = parseFloat(document.getElementById('orgSpread').value) / 100;
+        const bonusRate = parseFloat(document.getElementById('orgBonusRate').value) / 100;
+        
+        const totalFYB = people * perCapita;
+        const directIncome = totalFYB * spreadRate;
+        const renewalIncome = totalFYB * 0.3; 
+        const bonusIncome = totalFYB * bonusRate;
+        const grandTotal = directIncome + renewalIncome + bonusIncome;
+        
+        document.getElementById('orgTotalFYB').innerHTML = formatMoney(totalFYB);
+        document.getElementById('orgDirectIncome').innerHTML = formatMoney(directIncome);
+        document.getElementById('orgRenewalIncome').innerHTML = formatMoney(renewalIncome);
+        document.getElementById('orgBonusIncome').innerHTML = formatMoney(bonusIncome);
+        document.getElementById('orgFinalTotal').innerHTML = formatMoney(grandTotal);
+    }
+
+    // --- 查表功能 ---
+    function openModal() {
+        document.getElementById('rateModal').style.display = 'block';
+        renderTable(commissionData); 
+    }
+
+    function closeModal() {
+        document.getElementById('rateModal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('rateModal');
+        if (event.target == modal) {
+            closeModal();
+        }
+    }
+
+    function renderTable(data) {
+        const tbody = document.getElementById('rateList');
+        let html = '';
+        
+        if(data.length === 0) {
+            html = '<tr><td colspan="3" style="text-align:center; padding:20px; color:#999;">查無資料</td></tr>';
+        } else {
+            data.forEach(item => {
+                const bonusTag = item.bonus ? '<span class="bonus-text">★</span>' : '';
+                const mktTag = item.mkt ? `<div class="mkt-tag"><span class="fire-icon">🔥</span>${item.mkt}</div>` : '';
+                
+                html += `
+                    <tr onclick="applyRate(${item.rate}, ${item.bonus})" style="cursor:pointer;">
+                        <td><span class="rate-tag">${item.code}</span></td>
+                        <td>
+                            ${item.name} ${bonusTag}
+                            ${mktTag}
+                            <div style="font-size:0.75rem; color:#888;">${item.note}</div>
+                        </td>
+                        <td style="text-align:right; font-weight:bold; color:var(--primary);">${item.rate}%</td>
+                    </tr>
+                `;
+            });
+        }
+        tbody.innerHTML = html;
+    }
+
+    function searchRate() {
+        const input = document.getElementById('searchInput').value.toUpperCase();
+        const filtered = commissionData.filter(item => 
+            item.code.includes(input) || item.name.includes(input)
+        );
+        renderTable(filtered);
+    }
+
+    function applyRate(rate, bonus) {
+        document.getElementById('fybRate').value = rate;
+        document.getElementById('bonusCheck').checked = bonus;
+        closeModal();
+        recalcAll(); 
+    }
+
+    // 初始化
+    setTimeout(() => {
+        document.getElementById('tab-income').style.display = 'block';
+        recalcAll();
+    }, 100);
+</script>
+
+</body>
+</html>
